@@ -7,7 +7,10 @@ import ServiceBento from './ServiceBento';
 import Lightbox from './Lightbox';
 import InfiniteGallery from './InfiniteGallery';
 import ProjectGrid from './ProjectGrid';
+import LabsGrid from './LabsGrid';
+import LabModal from './LabModal';
 import usePortfolio from '../hooks/usePortfolio';
+import { LAB_PROJECTS } from '../data/labs';
 
 const pageVariants = {
   initial: (direction) => ({ opacity: 0, x: direction > 0 ? 40 : -40 }),
@@ -21,14 +24,37 @@ const slideVariants = {
   out: { opacity: 0, x: -20 }
 };
 
-export default function DesignSection({ onNavigate, direction }) {
-  const [activeBranch, setActiveBranch] = useState('services');
+export default function DesignSection({ onNavigate, direction, initialBranch }) {
+  const [activeBranch, setActiveBranch] = useState(initialBranch || 'services');
   const [selectedService, setSelectedService] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedLab, setSelectedLab] = useState(null);
+
+  useEffect(() => {
+    if (initialBranch) {
+      setActiveBranch(initialBranch);
+    }
+  }, [initialBranch]);
+
+  const handleBranchChange = (branchId) => {
+    setActiveBranch(branchId);
+    if (typeof window !== 'undefined') {
+      if (branchId === 'labs') {
+        window.history.replaceState({ section: 'design', branch: 'labs' }, '', '/labs');
+      } else {
+        const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+        const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+        if (pathname === 'labs' || hash === 'labs' || hash.startsWith('design/')) {
+          window.history.replaceState({ section: 'design', branch: branchId }, '', '/#design');
+        }
+      }
+    }
+  };
 
   const branches = [
     { id: 'services', label: 'Services' },
     { id: 'recents', label: 'Recent' },
+    { id: 'labs', label: 'Labs' },
     { id: 'process', label: 'Process' }
   ];
 
@@ -143,7 +169,9 @@ export default function DesignSection({ onNavigate, direction }) {
   }, [services]);
 
   const { items, loading } = usePortfolio();
-  const recents = items.filter(item => item.category === 'design');
+  const recents = items.filter(
+    item => item.category === 'design' && !item.tags?.some(t => t.toLowerCase() === 'games')
+  );
 
   const processSteps = [
     { title: "Discovery & Audit", description: "We analyze your current digital footprint, market positioning, and user behavior to identify core opportunities.", bgIcon: <Eye size={300} strokeWidth={0.5} /> },
@@ -168,7 +196,7 @@ export default function DesignSection({ onNavigate, direction }) {
             <h2 className="section-title">Digital Design</h2>
             <p className="section-subtitle sleek-text">Captivating, conversion-optimized web and brand experiences.</p>
             
-            <BranchNav navId="design" branches={branches} activeBranch={activeBranch} setActiveBranch={setActiveBranch} />
+            <BranchNav navId="design" branches={branches} activeBranch={activeBranch} setActiveBranch={handleBranchChange} />
           </div>
 
           <div className="branch-content-area">
@@ -183,6 +211,12 @@ export default function DesignSection({ onNavigate, direction }) {
               {activeBranch === 'recents' && (
                 <motion.div key="recents" variants={slideVariants} initial="initial" animate="in" exit="out" transition={{ duration: 0.4 }}>
                   <ProjectGrid items={recents} loading={loading} onSelect={setSelectedProject} />
+                </motion.div>
+              )}
+
+              {activeBranch === 'labs' && (
+                <motion.div key="labs" variants={slideVariants} initial="initial" animate="in" exit="out" transition={{ duration: 0.4 }}>
+                  <LabsGrid items={LAB_PROJECTS} onSelect={setSelectedLab} />
                 </motion.div>
               )}
 
@@ -208,6 +242,13 @@ export default function DesignSection({ onNavigate, direction }) {
         isOpen={!!selectedProject} 
         onClose={() => setSelectedProject(null)} 
         content={selectedProject} 
+        onNavigate={onNavigate}
+      />
+
+      <LabModal
+        isOpen={!!selectedLab}
+        onClose={() => setSelectedLab(null)}
+        project={selectedLab}
         onNavigate={onNavigate}
       />
     </>

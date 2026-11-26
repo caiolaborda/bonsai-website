@@ -243,14 +243,33 @@ const BookButton = ({ handleNavigate }) => {
   );
 };
 
-function App() {
-  const getInitialSection = () => {
-    if (typeof window === 'undefined') return 'home';
-    const hash = window.location.hash.replace('#', '').toLowerCase();
-    return VALID_SECTIONS.includes(hash) ? hash : 'home';
-  };
+const DESIGN_BRANCHES = ['services', 'recents', 'labs', 'process'];
 
-  const [activeSection, setActiveSection] = useState(getInitialSection);
+function resolveRoute() {
+  if (typeof window === 'undefined') return { section: 'home', designBranch: null };
+  const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+
+  if (pathname === 'labs' || hash === 'labs' || hash === 'design/labs') {
+    return { section: 'design', designBranch: 'labs' };
+  }
+  if (hash.startsWith('design/')) {
+    const branch = hash.slice('design/'.length);
+    return { section: 'design', designBranch: DESIGN_BRANCHES.includes(branch) ? branch : null };
+  }
+  if (VALID_SECTIONS.includes(hash)) {
+    return { section: hash, designBranch: null };
+  }
+  if (VALID_SECTIONS.includes(pathname)) {
+    return { section: pathname, designBranch: null };
+  }
+  return { section: 'home', designBranch: null };
+}
+
+function App() {
+  const initialRoute = resolveRoute();
+  const [activeSection, setActiveSection] = useState(initialRoute.section);
+  const [designBranch, setDesignBranch] = useState(initialRoute.designBranch);
   const [direction, setDirection] = useState(0);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
 
@@ -276,21 +295,25 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeSection]);
 
-  // Browser back/forward button support via popstate
+  // Browser back/forward + hash routing support
   useEffect(() => {
-    const onPopState = () => {
-      const hash = window.location.hash.replace('#', '').toLowerCase();
-      const next = VALID_SECTIONS.includes(hash) ? hash : 'home';
+    const syncFromLocation = () => {
+      const nextRoute = resolveRoute();
+      setDesignBranch(nextRoute.designBranch);
       setActiveSection((prev) => {
-        if (prev === next) return prev;
+        if (prev === nextRoute.section) return prev;
         const prevIdx = navItems.findIndex((i) => i.id === prev);
-        const nextIdx = navItems.findIndex((i) => i.id === next);
+        const nextIdx = navItems.findIndex((i) => i.id === nextRoute.section);
         setDirection(nextIdx > prevIdx ? 1 : -1);
-        return next;
+        return nextRoute.section;
       });
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   const handleNavigate = (newSection) => {
@@ -303,10 +326,11 @@ function App() {
     const currentIndex = navItems.findIndex((item) => item.id === activeSection);
     const newIndex = navItems.findIndex((item) => item.id === target);
     setDirection(newIndex > currentIndex ? 1 : -1);
+    setDesignBranch(null);
     setActiveSection(target);
 
     if (typeof window !== 'undefined') {
-      const nextUrl = target === 'home' ? window.location.pathname : `#${target}`;
+      const nextUrl = target === 'home' ? '/' : `/#${target}`;
       window.history.pushState({ section: target }, '', nextUrl);
     }
   };
@@ -355,7 +379,7 @@ function App() {
             <MediaSection key="media" onNavigate={handleNavigate} direction={direction} />
           )}
           {activeSection === 'design' && (
-            <DesignSection key="design" onNavigate={handleNavigate} direction={direction} />
+            <DesignSection key="design" onNavigate={handleNavigate} direction={direction} initialBranch={designBranch} />
           )}
           {activeSection === 'growth' && (
             <GrowthSection key="growth" onNavigate={handleNavigate} direction={direction} />
