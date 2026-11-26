@@ -7,8 +7,9 @@ const SLOT_CLASSES = [
   'lab-bento-top-1',
   'lab-bento-top-2',
   'lab-bento-top-3',
-  'lab-bento-btm-wide',
-  'lab-bento-btm-right'
+  'lab-bento-btm-1',
+  'lab-bento-btm-2',
+  'lab-bento-btm-3'
 ];
 
 function BentoTile({ project, slotClass, index, onSelect }) {

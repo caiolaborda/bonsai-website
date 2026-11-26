@@ -294,6 +294,67 @@ export const LAB_PROJECTS = [
       'Public web demo heading to Netlify soon — preview clip and captures above are recorded directly from the live local instrument.'
   },
   {
+    id: 'bonsai-av',
+    shortTitle: 'Bonsai AV',
+    badge: 'In-House',
+    title: 'Bonsai AV',
+    subtitle: 'Live Production & Stage Engineering Toolkit',
+    status: { label: 'In-House Tool', tone: 'slate' },
+    accent: '#0ea5e9',
+    tagline:
+      'Browser-based AV bench built for live events — screen calibration, acoustic lip-sync, UK RF coordination, and crew show control.',
+    summary:
+      'Built to run our own conferences, broadcasts, and live productions without juggling a dozen single-purpose utilities. Bonsai AV bundles stage display calibration, real-time audio RTA & lip-sync diagnostics, UK Ofcom wireless RF planning, 1080p broadcast overlays, and a synced crew show room into one dark-mode web workstation.',
+    storyArc: [
+      {
+        step: '01',
+        label: 'The Need',
+        text: 'Live events meant jumping between mismatched test generators, RF spreadsheets, USB capture checks, and ad-hoc file sharing under show pressure.'
+      },
+      {
+        step: '02',
+        label: 'What It Packs',
+        text: 'Unifies dual-display calibration canvases, real-time acoustic RTA & A/V sync testing, UK Ofcom wireless mic RF coordination, stream diagnostics, and crew cue/drop rooms.'
+      },
+      {
+        step: '03',
+        label: 'How We Use It',
+        text: 'Used internally on Bonsai Media live productions and conference gigs — kept private for studio and crew workflows rather than published as a public app.'
+      }
+    ],
+    highlights: ['Stage Calibration', 'Acoustic RTA & Sync', 'UK Ofcom RF', '1080p GFX & Crew Room'],
+    coverImage: '/assets/labs/av-screens.jpg',
+    coverPosition: 'center top',
+    hoverImages: [
+      '/assets/labs/av-screens.jpg',
+      '/assets/labs/av-rf.jpg',
+      '/assets/labs/av-audio.jpg'
+    ],
+    media: [
+      {
+        type: 'image',
+        label: 'Stage & Screens',
+        src: '/assets/labs/av-screens.jpg',
+        caption: 'Dual-display holding canvases, live test patterns, and conference break countdowns for stage screens.'
+      },
+      {
+        type: 'image',
+        label: 'UK RF Coordinator',
+        src: '/assets/labs/av-rf.jpg',
+        caption: 'Ofcom UK Channel 38 & PMSE wireless microphone frequency coordination and RTL-SDR walk-test scanner.'
+      },
+      {
+        type: 'image',
+        label: 'Audio & Lip-Sync Lab',
+        src: '/assets/labs/av-audio.jpg',
+        caption: 'Live 31-band acoustic RTA, feedback ring-out detector, impulse RT60 decay, and A/V lip-sync analyzer.'
+      }
+    ],
+    links: [],
+    deployNote:
+      'Internal production toolkit built for Bonsai Media live gigs and crew workflows — not publicly linked.'
+  },
+  {
     id: 'aeroglider-3d',
     shortTitle: 'AeroGlider 3D',
     badge: 'Live',
